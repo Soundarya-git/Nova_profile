@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Origin | Your Cosmic Timeline</title>
+    <style>
+        :root {
+            --bg-deep: #02050e;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --accent: #00d2ff;
+            --accent-glow: rgba(0, 210, 255, 0.4);
+            --text: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* --- BACKGROUND STARS --- */
+        .stars-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at center, #0a1025 0%, #02050e 100%);
+        }
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: twinkle var(--duration) infinite ease-in-out; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.2); } }
+
+        /* --- GLOWING DYNAMIC MOON --- */
+        .moon-wrapper {
+            position: fixed;
+            top: 15%;
+            right: 10%;
+            z-index: -1;
+            filter: drop-shadow(0 0 20px var(--accent-glow));
+        }
+
+        .moon-container {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/e/e1/FullMoon2010.jpg');
+            background-size: cover;
+            box-shadow: inset 0 0 60px rgba(0,0,0,0.9);
+            overflow: hidden;
+            position: relative;
+            animation: pulse-glow 4s infinite ease-in-out;
+        }
+
+        #moon-shadow {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            transition: transform 2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: inset 0 0 60px rgba(0,0,0,0.9), 0 0 20px rgba(0, 210, 255, 0.1); }
+            50% { box-shadow: inset 0 0 60px rgba(0,0,0,0.9), 0 0 50px rgba(0, 210, 255, 0.3); }
+        }
+
+        /* --- UI CARD WITH NEON GLOW --- */
+        .container {
+            width: 90%;
+            max-width: 460px;
+            padding: 40px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5), inset 0 0 1px rgba(255,255,255,0.2);
+            position: relative;
+        }
+
+        h1 { 
+            font-weight: 200; 
+            letter-spacing: 6px; 
+            text-transform: uppercase; 
+            font-size: 2rem;
+            background: linear-gradient(to right, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle { color: #666; font-size: 0.75rem; margin-bottom: 35px; letter-spacing: 2px; }
+
+        input[type="date"] {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            padding: 16px;
+            border-radius: 16px;
+            color: white;
+            width: 100%;
+            margin-bottom: 20px;
+            outline: none;
+            transition: 0.3s;
+        }
+        input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); }
+
+        button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 800;
+            width: 100%;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: 0.4s;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        button:hover { 
+            transform: scale(1.02); 
+            box-shadow: 0 0 30px var(--accent); 
+            background: #fff;
+        }
+
+        #results { margin-top: 40px; display: none; text-align: left; animation: slideIn 0.8s ease-out; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .timer-card {
+            background: rgba(255,255,255,0.02);
+            padding: 22px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .label { font-size: 0.6rem; color: var(--accent); text-transform: uppercase; letter-spacing: 3px; display: block; margin-bottom: 10px; opacity: 0.8; }
+        .big-value { font-family: 'Courier New', monospace; font-size: 1.6rem; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        .sub-value { font-family: 'Courier New', monospace; font-size: 0.85rem; color: #888; margin-top: 6px; }
+
+        .personality-box {
+            margin-top: 25px;
+            padding: 20px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #ddd;
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(0, 210, 255, 0.1), transparent);
+            border: 1px solid rgba(0, 210, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .info-pill {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-right: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .moon-wrapper { top: 5%; right: 50%; transform: translateX(50%); scale: 0.6; }
+            .container { margin-top: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars-container" id="stars"></div>
+    
+    <div class="moon-wrapper">
+        <div class="moon-container">
+            <div id="moon-shadow"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Birthday explorar</h1>
+        <p class="subtitle">CALIBRATING YOUR COSMIC TIMELINE</p>
+
+        <input type="date" id="dob-input">
+        <button onclick="startExploration()">Sync With Void</button>
+
+        <div id="results">
+            <div class="timer-card">
+                <span class="label">Journey Elapsed</span>
+                <div id="age-years" class="big-value">--</div>
+                <div id="age-exact" class="sub-value">--</div>
+            </div>
+
+            <div class="timer-card">
+                <span class="label">Next Solar Return</span>
+                <div id="bday-countdown" class="big-value">--</div>
+                <div id="bday-exact" class="sub-value">--</div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <span class="info-pill">Zodiac: <b id="res-zodiac">--</b></span>
+                <span class="info-pill">Moon: <b id="res-moon">--</b></span>
+            </div>
+
+            <div class="personality-box" id="res-personality"></div>
+        </div>
+    </div>
+
+    <script>
+        // Star Generation
+        const starContainer = document.getElementById('stars');
+        for (let i = 0; i < 120; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 2 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+            starContainer.appendChild(star);
+        }
+
+        const MOON_PHASES = [
+            { name: "New Moon", trait: "Born in shadow, you carry a hidden spark. You are an initiator and a dreamer of new beginnings, comfortable with the unknown." },
+            { name: "Waxing Crescent", trait: "You possess the courage to grow against all odds. Your life is defined by determination and moving steadily toward the light." },
+            { name: "First Quarter", trait: "A natural architect of change. You thrive when facing internal or external conflict, turning obstacles into milestones." },
+            { name: "Waxing Gibbous", trait: "You are the seeker of perfection. You find joy in the process of refinement, constant growth, and detailed craftsmanship." },
+            { name: "Full Moon", trait: "Radiant, expressive, and powerful. You are deeply connected to the external world and often mirror the hidden energies around you." },
+            { name: "Waning Gibbous", trait: "The keeper of legacy. You feel a natural urge to process your experiences and share your hard-earned wisdom with the world." },
+            { name: "Last Quarter", trait: "The revolutionary. You have the rare cosmic ability to shed the past, allowing old versions of yourself to die so new ones can live." },
+            { name: "Waning Crescent", trait: "The mystic soul. You are introspective and wise beyond your years, possessing an old soul that understands the value of silence." }
+        ];
+
+        let timerInterval;
+
+        function updateLiveTimers(birthDate) {
+            const now = new Date();
+            let y = now.getFullYear() - birthDate.getFullYear();
+            let m = now.getMonth() - birthDate.getMonth();
+            let d = now.getDate() - birthDate.getDate();
+
+            if (d < 0) { m--; let prev = new Date(now.getFullYear(), now.getMonth(), 0); d += prev.getDate(); }
+            if (m < 0) { y--; m += 12; }
+
+            const diff = now - birthDate;
+            const hours = Math.floor((diff / 3600000) % 24);
+            const mins = Math.floor((diff / 60000) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('age-years').innerText = `${y}y ${m}m ${d}d`;
+            document.getElementById('age-exact').innerText = `${hours}h ${mins}m ${secs}s alive`;
+
+            let next = new Date(now.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            if (now > next) next.setFullYear(now.getFullYear() + 1);
+            let diffB = next - now;
+            const bd = Math.floor(diffB / 86400000);
+            const bh = Math.floor((diffB / 3600000) % 24);
+            const bm = Math.floor((diffB / 60000) % 60);
+            const bs = Math.floor((diffB / 1000) % 60);
+
+            document.getElementById('bday-countdown').innerText = `${bd} Days`;
+            document.getElementById('bday-exact').innerText = `${bh}h ${bm}m ${bs}s left`;
+        }
+
+        function getZodiac(date) {
+            const d = date.getDate(), m = date.getMonth() + 1;
+            if ((m == 1 && d >= 20) || (m == 2 && d <= 18)) return "Aquarius";
+            if ((m == 2 && d >= 19) || (m == 3 && d <= 20)) return "Pisces";
+            if ((m == 3 && d >= 21) || (m == 4 && d <= 19)) return "Aries";
+            if ((m == 4 && d >= 20) || (m == 5 && d <= 20)) return "Taurus";
+            if ((m == 5 && d >= 21) || (m == 6 && d <= 20)) return "Gemini";
+            if ((m == 6 && d >= 21) || (m == 7 && d <= 22)) return "Cancer";
+            if ((m == 7 && d >= 23) || (m == 8 && d <= 22)) return "Leo";
+            if ((m == 8 && d >= 23) || (m == 9 && d <= 22)) return "Virgo";
+            if ((m == 9 && d >= 23) || (m == 10 && d <= 22)) return "Libra";
+            if ((m == 10 && d >= 23) || (m == 11 && d <= 21)) return "Scorpio";
+            if ((m == 11 && d >= 22) || (m == 12 && d <= 21)) return "Sagittarius";
+            return "Capricorn";
+        }
+
+        function startExploration() {
+            const dob = document.getElementById('dob-input').value;
+            if (!dob) return;
+            
+            const bDate = new Date(dob);
+            const shadow = document.getElementById('moon-shadow');
+            
+            const knownNewMoon = new Date(2000, 0, 6, 18, 14);
+            const cycleDays = 29.53058867;
+            const diffDays = (bDate - knownNewMoon) / 86400000;
+            const cyclePos = (diffDays % cycleDays + cycleDays) % cycleDays;
+            const percent = cyclePos / cycleDays;
+            
+            // Apply Moon Shadow Offset
+            shadow.style.transform = `translateX(${percent * 100}%)`;
+
+            const phaseIdx = Math.floor(percent * 8);
+            const phase = MOON_PHASES[phaseIdx];
+
+            document.getElementById('res-zodiac').innerText = getZodiac(bDate);
+            document.getElementById('res-moon').innerText = phase.name;
+            document.getElementById('res-personality').innerText = phase.trait;
+            document.getElementById('results').style.display = 'block';
+
+            if (timerInterval) clearInterval(timerInterval);
+            updateLiveTimers(bDate);
+            timerInterval = setInterval(() => updateLiveTimers(bDate), 1000);
+        }
+    </script>
+</body>
+</html>
